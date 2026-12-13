@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bot para facs · funções</title>
+<meta name="description" content="Bot personalizado para facs de FiveM: setagem, hierarquia, farm, tickets e disciplina, tudo por um painel com botões.">
+<meta property="og:title" content="Bot para facs · sua fac organizada no automático">
+<meta property="og:description" content="Setagem, hierarquia, farm, tickets e disciplina, tudo configurado por um painel com botões.">
+<meta name="theme-color" content="#0D0C0E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0D0C0E; --bg2:#17151A; --bg3:#1F1D22; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.16);
+  --fg:#F5F2EE; --fg2:#C9C3BD; --fg3:#8F8984; --or:#FF7A1A; --or2:#FF9A52; --ink:#140C06;
+  --ok:#3DDC84; --warn:#FFC24B; --bad:#FF5C5C;
+  --disp:Anton, Impact, sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--or)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.18em;color:var(--or);text-transform:uppercase}
+.h2{margin:0;font-family:var(--disp);font-weight:400;font-size:clamp(36px,5vw,60px);line-height:1.02;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:10px;font-weight:800;font-size:16px;text-decoration:none;letter-spacing:.02em;transition:transform .2s,background .2s,border-color .2s}
+.btn-or{background:var(--or);color:var(--ink)}
+.btn-or:hover{background:#FF8F3F;transform:translateY(-2px)}
+.btn-ghost{border:1px solid var(--line2);color:var(--fg);font-weight:600}
+.btn-ghost:hover{border-color:var(--or)}
+
+/* barra de progresso e topo */
+#progress{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--or);transform-origin:0 50%;transform:scaleX(0);z-index:60}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;background:rgba(13,12,14,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);transform:translateY(-100%);transition:transform .35s ease}
+.topbar.on{transform:none}
+.topbar .brand{font-family:var(--disp);font-size:20px;letter-spacing:.03em;text-transform:uppercase}
+.topbar .brand span{color:var(--or)}
+.topbar .btn{min-height:40px;padding:0 16px;font-size:14px}
+
+/* hero */
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;position:relative;padding:96px 0 120px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:auto -20% -40% 40%;height:80%;background:radial-gradient(closest-side,rgba(255,122,26,.22),transparent);pointer-events:none}
+.hero .wrap{display:flex;flex-direction:column;gap:24px;position:relative}
+.hero h1{margin:0;font-family:var(--disp);font-weight:400;font-size:clamp(54px,10vw,132px);line-height:.95;letter-spacing:.01em;text-transform:uppercase}
+.hero h1 .ln{display:block;overflow:hidden}
+.hero h1 .ln > span{display:inline-block;transform:translateY(105%);animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+.hero h1 .ln:nth-child(2) > span{animation-delay:.12s;color:var(--or)}
+.hero p{margin:0;max-width:640px;font-size:clamp(17px,2vw,21px);line-height:1.55;color:var(--fg2)}
+.fade-in{opacity:0;animation:fade .8s ease forwards}
+.d1{animation-delay:.35s}.d2{animation-delay:.5s}.d3{animation-delay:.65s}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;padding-top:6px}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{font-size:14px;font-weight:600;color:#E8E3DE;background:#1A181C;border:1px solid var(--line);padding:9px 14px;border-radius:999px}
+.cue{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;letter-spacing:.2em;color:var(--fg3);text-transform:uppercase}
+.cue i{width:22px;height:36px;border:2px solid var(--line2);border-radius:12px;position:relative}
+.cue i::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--or);animation:wheel 1.6s ease-in-out infinite}
+@keyframes up{to{transform:none}}
+@keyframes fade{to{opacity:1}}
+@keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(12px);opacity:0}100%{opacity:0}}
+
+/* intro de seção */
+.intro{padding:96px 0 24px;display:flex;flex-direction:column;gap:12px}
+
+/* scrollytelling */
+.scrolly{position:relative;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:56px}
+.stage{position:sticky;top:0;height:100vh;display:flex;align-items:center}
+.stage-inner{position:relative;width:100%}
+.steps{position:relative;z-index:2;padding:10vh 0 30vh}
+.step{min-height:78vh;display:flex;align-items:center}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:12px;opacity:.32;transform:translateY(16px) scale(.98);transition:opacity .45s,transform .45s,border-color .45s}
+.step.active .card{opacity:1;transform:none;border-color:rgba(255,122,26,.5)}
+.card .num{font-family:var(--disp);font-size:15px;letter-spacing:.12em;color:var(--or)}
+.card h3{margin:0;font-size:24px;font-weight:800;line-height:1.2}
+.card .tag{font-size:13px;font-weight:700;color:var(--or2)}
+.card p{margin:0;font-size:16px;line-height:1.62;color:var(--fg2)}
+
+/* palco: janela estilo chat */
+.win{background:#111013;border:1px solid var(--line2);border-radius:18px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.7),0 0 0 1px rgba(255,122,26,.06)}
+.win-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--fg3)}
+.win-bar b{color:var(--fg2);font-weight:600}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#2C2A2F}
+.counter{margin-left:auto;font-family:var(--disp);letter-spacing:.1em;color:var(--or)}
+.win-body{position:relative;height:440px}
+.scene{position:absolute;inset:0;padding:20px;display:flex;flex-direction:column;gap:12px;opacity:0;transform:translateY(18px);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
+.scene.on{opacity:1;transform:none}
+.msg{display:flex;gap:12px}
+.av{width:40px;height:40px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--or),#B84A00);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-size:16px;color:var(--ink)}
+.msg-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.who{font-size:14px;font-weight:700}.who em{font-style:normal;font-size:10px;font-weight:800;background:#5865F2;color:#fff;padding:2px 5px;border-radius:4px;margin-left:6px;vertical-align:2px}
+.who small{font-weight:500;color:var(--fg3);margin-left:6px;font-size:12px}
+.embed{background:var(--bg3);border-left:4px solid var(--or);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.embed h4{margin:0;font-size:15px;font-weight:800}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+.f{display:flex;flex-direction:column;gap:2px;font-size:13px}.f b{font-size:12px;color:var(--fg3);font-weight:700}
+.rows{display:flex;flex-direction:column;gap:7px;font-size:13.5px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;background:rgba(255,255,255,.03);border-radius:6px}
+.row span:last-child{color:var(--fg2)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.b{font-size:13px;font-weight:700;padding:8px 14px;border-radius:6px;background:#2A272D;color:var(--fg)}
+.b.g{background:#248046;color:#fff}.b.r{background:#DA373C;color:#fff}.b.o{background:var(--or);color:var(--ink)}
+.note{font-size:12.5px;color:var(--fg3)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.bar{height:10px;border-radius:6px;background:#2A272D;overflow:hidden}.bar i{display:block;height:100%;background:var(--or);border-radius:6px;width:0;transition:width 1s .2s ease}
+.scene.on .bar i{width:var(--w)}
+.sw{display:flex;gap:8px}.sw i{width:26px;height:26px;border-radius:7px}
+.pop{animation:none}
+.scene.on .pop{animation:pop .5s .45s both}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card .inline{display:none}
+
+/* painel */
+.panel{background:#0F0E11;border:1px solid var(--line2);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7)}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.panel-head b{font-size:18px;font-weight:800}
+.blocks{display:flex;gap:4px}.blocks i{width:16px;height:10px;border-radius:2px;background:#2A272D;transition:background .3s}
+.blocks i.f{background:var(--or)}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--bg2);border-radius:10px;border:1px solid transparent;opacity:0;transform:translateX(-14px);transition:opacity .4s,transform .4s,border-color .4s,box-shadow .4s}
+.prow .t{display:flex;flex-direction:column;gap:2px}
+.prow .t b{font-size:15px}.prow .t span{font-size:13px;color:#A8A29E}
+.prow .pb{font-size:13px;font-weight:700;padding:8px 14px;border-radius:8px;background:#2A272D;white-space:nowrap;transition:background .3s,color .3s}
+.panel.s2 .prow,.panel.s3 .prow,.panel.s4 .prow{opacity:1;transform:none}
+.panel .prow:nth-of-type(2){transition-delay:.05s}.panel .prow:nth-of-type(3){transition-delay:.1s}.panel .prow:nth-of-type(4){transition-delay:.15s}.panel .prow:nth-of-type(5){transition-delay:.2s}.panel .prow:nth-of-type(6){transition-delay:.25s}
+.panel.s3 .prow.hl{border-color:var(--or);box-shadow:0 0 0 4px rgba(255,122,26,.14)}
+.panel.s3 .prow.hl .pb,.panel.s4 .prow.hl .pb{background:var(--or);color:var(--ink)}
+.panel.s4 .prow.hl{border-color:transparent;box-shadow:none}
+.cmd{font-family:ui-monospace,Menlo,monospace;font-size:14px;color:var(--fg2);padding:10px 14px;border-radius:8px;background:var(--bg2);border:1px dashed var(--line2)}
+.cmd b{color:var(--or)}
+.saved{font-size:13px;font-weight:700;color:var(--ok);opacity:0;transition:opacity .4s}
+.panel.s4 .saved{opacity:1}
+
+/* como funciona */
+.timeline{position:relative;padding:40px 0 40px 0;display:flex;flex-direction:column;gap:20px;max-width:760px}
+.track{position:absolute;left:31px;top:40px;bottom:40px;width:3px;background:#242226;border-radius:2px}
+.track i{position:absolute;left:0;top:0;width:100%;background:var(--or);border-radius:2px;height:0}
+.tstep{position:relative;display:flex;gap:24px;align-items:flex-start;opacity:.25;transform:translateY(20px);transition:opacity .5s,transform .5s}
+.tstep.in{opacity:1;transform:none}
+.tdot{width:64px;height:64px;flex-shrink:0;border-radius:50%;background:var(--bg);border:3px solid #242226;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-size:24px;color:var(--fg3);position:relative;z-index:1;transition:border-color .4s,color .4s,background .4s}
+.tstep.in .tdot{border-color:var(--or);color:var(--ink);background:var(--or)}
+.tbody{padding-top:8px;display:flex;flex-direction:column;gap:6px}
+.tbody b{font-size:21px;font-weight:800}
+.tbody span{font-size:16px;line-height:1.55;color:var(--fg2)}
+
+/* contato */
+.cta{margin:96px 0 40px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;padding:72px 24px;border-radius:24px;background:var(--or);color:var(--ink);position:relative;overflow:hidden}
+.cta h2{margin:0;font-family:var(--disp);font-weight:400;font-size:clamp(40px,6.5vw,84px);line-height:1;text-transform:uppercase}
+.cta p{margin:0;max-width:560px;font-size:18px;line-height:1.55;font-weight:500}
+.cta button{appearance:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 30px;background:var(--ink);color:#fff;font:800 17px Inter,system-ui,sans-serif;border-radius:10px;transition:transform .2s}
+.cta button:hover{transform:translateY(-2px)}
+.cta small{font-size:13px;font-weight:600;opacity:.75;min-height:18px}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+footer{font-size:13px;color:var(--fg3);text-align:center;padding:0 24px 48px}
+
+/* celular: o palco fica fixo e os cartões passam por cima */
+@media (max-width:900px){
+  .scrolly{display:block}
+  .stage{height:100svh;align-items:flex-start;padding-top:64px}
+  .win-body{height:min(380px,48svh)}
+  .scene{padding:14px;gap:10px}
+  .steps{margin-top:-100svh;padding:52svh 0 20svh}
+  .step{min-height:92svh;align-items:flex-end;padding-bottom:4svh}
+  .card{background:rgba(23,21,26,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:20px;opacity:1;transform:none}
+  .card h3{font-size:20px}.card p{font-size:15px}
+  .fields{grid-template-columns:1fr 1fr;gap:8px 12px}
+  .panel{padding:16px;gap:9px}.prow{padding:9px 12px}.prow .t span{font-size:12px}
+  .intro{padding-top:72px}
+  .track{left:23px}.tdot{width:48px;height:48px;font-size:19px}.tstep{gap:16px}
+  .topbar .brand{font-size:17px}
+}
+@media (max-width:420px){.win-bar b{display:none}}
+@media (max-width:340px){.fields{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="topbar" id="topbar">
+  <span class="brand">Bot <span>para facs</span></span>
+  <a class="btn btn-or" href="#contato">Quero o bot</a>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow fade-in">Bot personalizado para facs · FiveM</span>
+    <h1><span class="ln"><span>Sua fac organizada</span></span><span class="ln"><span>no automático.</span></span></h1>
+    <p class="fade-in d1">Um bot com o nome, a logo e a cara da sua fac. Setagem, hierarquia, farm, tickets e disciplina, tudo configurado por um painel com botões, sem digitar comando.</p>
+    <div class="ctas fade-in d2">
+      <a class="btn btn-or" href="#contato">Quero o bot da minha fac</a>
+      <a class="btn btn-ghost" href="#funcoes">Ver as funções</a>
+    </div>
+    <div class="chips fade-in d3">
+      <span class="chip">Online 24 horas</span>
+      <span class="chip">Nome, foto e banner da sua fac</span>
+      <span class="chip">Configuração por painel</span>
+      <span class="chip">Atualizações inclusas</span>
+    </div>
+  </div>
+  <div class="cue" aria-hidden="true"><i></i>Role</div>
+</header>
+
+<main>
+  <!-- 1. Funções -->
+  <section id="funcoes">
+    <div class="wrap intro reveal">
+      <span class="eyebrow">O que o bot faz</span>
+      <h2 class="h2">Tudo que a fac precisa,<br>num bot só</h2>
+    </div>
+    <div class="wrap scrolly" id="fx">
+      <div class="stage">
+        <div class="stage-inner">
+          <div class="win">
+            <div class="win-bar"><span class="dots"><i></i><i></i><i></i></span><b># painel-da-fac</b><span class="counter" id="fxCount">01 / 10</span></div>
+            <div class="win-body" id="fxScenes"></div>
+          </div>
+        </div>
+      </div>
+      <div class="steps" id="fxSteps"></div>
+    </div>
+  </section>
+
+  <!-- 2. Painel -->
+  <section>
+    <div class="wrap intro reveal">
+      <span class="eyebrow">Painel de configuração</span>
+      <h2 class="h2">Ninguém precisa<br>saber programar</h2>
+    </div>
+    <div class="wrap scrolly" id="px">
+      <div class="stage">
+        <div class="stage-inner">
+          <div class="panel" id="panel">
+            <div class="cmd"><b>/</b>painel</div>
+            <div class="panel-head"><b id="pTitle">Configuração 0/9</b><span class="blocks" id="pBlocks"></span></div>
+            <div class="prow"><div class="t"><b>Canais</b><span data-a="falta definir" data-b="6/6 canais definidos">falta definir</span></div><span class="pb">Abrir</span></div>
+            <div class="prow"><div class="t"><b>Set</b><span data-a="falta escolher os cargos" data-b="2 cargos ao aprovar · 0 pendentes">falta escolher os cargos</span></div><span class="pb">Abrir</span></div>
+            <div class="prow hl"><div class="t"><b>Disciplina</b><span data-a="falta escolher as tags de ADV" data-b="falta escolher as tags de ADV">falta escolher as tags de ADV</span></div><span class="pb">Configurar</span></div>
+            <div class="prow"><div class="t"><b>Farm</b><span data-a="falta definir a meta" data-b="23/28 pagaram · hoje é quarta">falta definir a meta</span></div><span class="pb">Abrir</span></div>
+            <div class="prow"><div class="t"><b>Sorteios</b><span data-a="nenhum sorteio" data-b="1 sorteio rolando">nenhum sorteio</span></div><span class="pb">Abrir</span></div>
+            <span class="saved">✓ Salvo na hora</span>
+          </div>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step" data-s="1"><div class="card"><span class="num">PASSO 1</span><h3>Um comando abre o painel</h3><p>Digitou <b>/painel</b> e pronto: aparece o painel da sua fac, só pra quem tem permissão.</p></div></div>
+        <div class="step" data-s="2"><div class="card"><span class="num">PASSO 2</span><h3>Cada sistema tem a própria linha</h3><p>Canais, set, disciplina, farm, sorteios. Tudo separado, cada um com o seu botão.</p></div></div>
+        <div class="step" data-s="3"><div class="card"><span class="num">PASSO 3</span><h3>O que falta fica em destaque</h3><p>O painel marca o que ainda não foi configurado. Você não precisa adivinhar o que falta.</p></div></div>
+        <div class="step" data-s="4"><div class="card"><span class="num">PASSO 4</span><h3>Escolheu, clicou, salvou</h3><p>É escolher nos menus e clicar. Tudo salva na hora, sem reiniciar nada.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Como funciona -->
+  <section>
+    <div class="wrap intro reveal">
+      <span class="eyebrow">Como funciona</span>
+      <h2 class="h2">Do pedido ao bot online</h2>
+    </div>
+    <div class="wrap">
+      <div class="timeline" id="tl">
+        <div class="track"><i id="tlFill"></i></div>
+        <div class="tstep"><span class="tdot">01</span><div class="tbody"><b>Você manda o básico</b><span>Logo da fac, nome do bot e o ID do servidor.</span></div></div>
+        <div class="tstep"><span class="tdot">02</span><div class="tbody"><b>Eu crio e hospedo</b><span>O bot da sua fac fica online 24 horas, com a sua identidade.</span></div></div>
+        <div class="tstep"><span class="tdot">03</span><div class="tbody"><b>Configuramos juntos</b><span>Uns 20 minutos no painel, com você vendo como funciona.</span></div></div>
+        <div class="tstep"><span class="tdot">04</span><div class="tbody"><b>Fac rodando</b><span>Tudo no automático, com suporte e atualizações inclusas.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Contato -->
+  <div class="wrap">
+    <section id="contato" class="cta reveal">
+      <h2>Bora organizar<br>sua fac?</h2>
+      <p>Chama no privado que eu te mostro o bot funcionando num servidor de verdade.</p>
+      <button type="button" id="copyDc">Discord: cristopher00</button>
+      <small id="copyMsg" aria-live="polite">Clique para copiar o usuário</small>
+    </section>
+  </div>
+</main>
+<footer>Bot independente para servidores de roleplay. Não é afiliado ao Discord nem ao FiveM.</footer>
+
+<script>
+(function(){
+  // Funções: texto do cartão + cena de exemplo mostrada no palco
+  var F=[
+    {t:'Setagem',g:'Pedido de set com 1 clique',x:'O membro informa nome, ID, quem recrutou e confirma que leu as regras. A liderança aprova com um botão e o bot dá os cargos e troca o apelido pra "Nome | ID" sozinho.',
+     s:'<div class="embed"><h4>📝 Novo pedido de set</h4><div class="fields"><div class="f"><b>Nome</b>João Silva</div><div class="f"><b>ID</b>4821</div><div class="f"><b>Recrutado por</b>@Vulgo</div><div class="f"><b>Regras</b><span class="ok">✓ Lidas</span></div></div></div><div class="btns"><span class="b g">Aprovar</span><span class="b r">Recusar</span></div><div class="embed pop"><span><span class="ok">✓ Set aprovado.</span> Apelido agora é <b>João Silva | 4821</b></span></div>'},
+    {t:'Hierarquia automática',g:'Atualiza sozinha',x:'Painel fixo com todos os cargos da fac e quem está em cada um. Subiu, desceu ou saiu, o painel muda na hora. Sem planilha, sem atualizar na mão.',
+     s:'<div class="embed"><h4>👑 Hierarquia da fac</h4><div class="rows"><div class="row"><span>Líder</span><span>@Vulgo</span></div><div class="row"><span>Sub-líder</span><span>@Kauã</span></div><div class="row"><span>Gerente</span><span>@Biel, @Duda</span></div><div class="row"><span>Soldado</span><span>12 membros</span></div><div class="row"><span>Novato</span><span>9 membros</span></div></div></div><span class="note pop">↻ atualizado agora · @Biel subiu pra Gerente</span>'},
+    {t:'Farm semanal',g:'Cobrança no automático',x:'Meta com valor que sobe a cada dia de atraso. Limpo com print conta na hora, sujo é confirmado pelo gerente. Quem deve recebe aviso na DM e o painel mostra quem pagou e quem está em débito.',
+     s:'<div class="embed"><h4>💰 Farm da semana</h4><div class="rows"><div class="row"><span>Meta</span><span>50.000 · +10% por dia de atraso</span></div></div><div class="bar" style="--w:82%"><i></i></div><div class="rows"><div class="row"><span class="ok">✓ Pagaram</span><span>23 de 28</span></div><div class="row"><span class="bad">● Em débito</span><span>5 membros</span></div></div></div><span class="note pop">✉ Aviso enviado na DM dos 5 em débito</span>'},
+    {t:'Disciplina',g:'Promover, rebaixar, ADV',x:'Promova, rebaixe ou advirta vários membros de uma vez. O bot troca os cargos, coloca a tag ADV 1, 2 ou 3 e posta o anúncio no canal, no estilo da quebrada. Expulsão em massa com motivo.',
+     s:'<div class="embed"><h4>📢 Atualização da fac</h4><div class="rows"><div class="row"><span class="ok">▲ Promovido</span><span>@Biel → Gerente</span></div><div class="row"><span class="ok">▲ Promovido</span><span>@Duda → Gerente</span></div><div class="row"><span class="warn">⚠ ADV 2</span><span>@Lucas · faltou na ação</span></div><div class="row"><span class="bad">✕ Expulso</span><span>@Fulano · 3 ADVs</span></div></div></div>'},
+    {t:'Ranking de recrutamento',g:'Quem mais trouxe gente',x:'Conta os sets aprovados de cada recrutador. Reset toda semana ou todo mês, com o resultado final publicado. Bom pra premiar quem traz gente boa.',
+     s:'<div class="embed"><h4>🏆 Ranking de recrutamento</h4><div class="rows"><div class="row"><span>🥇 @Vulgo</span><span>14 sets</span></div><div class="row"><span>🥈 @Kauã</span><span>9 sets</span></div><div class="row"><span>🥉 @Biel</span><span>6 sets</span></div><div class="row"><span>4. @Duda</span><span>4 sets</span></div></div></div><span class="note pop">Reset semanal · resultado publicado domingo</span>'},
+    {t:'Tickets',g:'Atendimento privado',x:'Cada atendimento vira um canal privado. A equipe assume, notifica e adiciona gente. Ao fechar, o histórico completo é salvo e o membro avalia de 1 a 5 estrelas.',
+     s:'<div class="embed"><h4>🎫 #ticket-0042</h4><span class="note">Aberto por @João · assumido por @Kauã</span></div><div class="btns"><span class="b">Assumir</span><span class="b">Notificar</span><span class="b">Adicionar</span><span class="b r">Fechar</span></div><div class="embed pop"><span>Histórico salvo · avaliação <span style="color:var(--warn)">★★★★★</span></span></div>'},
+    {t:'Sorteios',g:'Engajamento na fac',x:'Botão de participar com contador ao vivo, cargo obrigatório se quiser e tempo definido. O bot sorteia, anuncia, avisa o ganhador na DM e resorteia se precisar.',
+     s:'<div class="embed"><h4>🎉 Sorteio: 100k sujo</h4><div class="fields"><div class="f"><b>Participando</b>37 membros</div><div class="f"><b>Termina em</b>2 horas</div><div class="f"><b>Cargo exigido</b>Soldado+</div><div class="f"><b>Ganhadores</b>1</div></div></div><div class="btns"><span class="b o">🎉 Participar</span></div><span class="note pop">🏆 Ganhador: @Duda · avisado na DM</span>'},
+    {t:'Perfil do membro',g:'A ficha completa',x:'Um comando mostra tudo: avatar, cargo, quando foi setado, quem aprovou, quem recrutou, advertências, farm e promoções. Ideal pra liderança decidir rápido.',
+     s:'<div class="embed"><h4>👤 João Silva | 4821</h4><div class="fields"><div class="f"><b>Cargo</b>Soldado</div><div class="f"><b>Setado em</b>02/11</div><div class="f"><b>Aprovado por</b>@Kauã</div><div class="f"><b>Recrutou</b>3 membros</div><div class="f"><b>Advertências</b><span class="ok">nenhuma</span></div><div class="f"><b>Farm</b><span class="ok">em dia</span></div></div></div>'},
+    {t:'Entrada e saída',g:'Controle do servidor',x:'Avisos de quem entrou e de quem saiu, com os cargos que tinha e quanto tempo ficou. Contas novas são sinalizadas.',
+     s:'<div class="embed"><h4>➡ Entrou</h4><span>@Novato123 · <span class="warn">⚠ conta criada há 2 dias</span></span></div><div class="embed" style="border-color:var(--bad)"><h4>⬅ Saiu</h4><span>@Fulano · era Soldado · ficou 3 meses</span></div>'},
+    {t:'Embeds e visual',g:'A cara da sua fac',x:'Crie avisos bonitos direto pelo Discord. Cores, emojis, nome, foto e banner do bot do jeito da fac, e você escolhe quem pode usar.',
+     s:'<div class="embed" style="border-color:#A855F7"><h4>🔥 AÇÃO HOJE 21H</h4><span>Todo mundo no QG às 20h40. Quem faltar leva ADV.</span></div><div class="sw"><i style="background:#FF7A1A"></i><i style="background:#A855F7"></i><i style="background:#3DDC84"></i><i style="background:#3B82F6"></i><i style="background:#F5F2EE"></i></div><span class="note pop">Você escolhe a cor, o texto e quem pode usar</span>'}
+  ];
+  var pad=function(n){return (n<10?'0':'')+n};
+  var head='<div class="msg"><span class="av">BF</span><div class="msg-main"><span class="who">Bot da Fac<em>APP</em><small>hoje</small></span>';
+  var scenes=document.getElementById('fxScenes'),steps=document.getElementById('fxSteps');
+  F.forEach(function(f,i){
+    var sc=document.createElement('div');sc.className='scene'+(i?'':' on');
+    sc.innerHTML=head+f.s+'</div></div>';scenes.appendChild(sc);
+    var st=document.createElement('div');st.className='step'+(i?'':' active');st.dataset.i=i;
+    st.innerHTML='<div class="card"><span class="num">'+pad(i+1)+' / '+F.length+'</span><h3>'+f.t+'</h3><span class="tag">'+f.g+'</span><p>'+f.x+'</p></div>';
+    steps.appendChild(st);
+  });
+  var sceneEls=scenes.children,countEl=document.getElementById('fxCount');
+  function setScene(i){
+    for(var k=0;k<sceneEls.length;k++)sceneEls[k].classList.toggle('on',k===i);
+    countEl.textContent=pad(i+1)+' / '+pad(F.length);
+  }
+
+  // Painel
+  var panel=document.getElementById('panel'),pTitle=document.getElementById('pTitle'),pBlocks=document.getElementById('pBlocks');
+  for(var b=0;b<9;b++)pBlocks.appendChild(document.createElement('i'));
+  function setPanel(s){
+    panel.className='panel s'+s;
+    var done=s>=4?8:s>=2?3:0;
+    pTitle.textContent='Configuração '+done+'/9';
+    Array.prototype.forEach.call(pBlocks.children,function(el,k){el.classList.toggle('f',k<done)});
+    panel.querySelectorAll('.t span').forEach(function(el){el.textContent=s>=4?el.dataset.b:el.dataset.a});
+  }
+  setPanel(1);
+
+  // Qual passo está no meio da tela
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(!e.isIntersecting)return;
+      var el=e.target,grp=el.parentNode;
+      grp.querySelectorAll('.step').forEach(function(x){x.classList.toggle('active',x===el)});
+      if(el.dataset.i!=null)setScene(+el.dataset.i);
+      if(el.dataset.s)setPanel(+el.dataset.s);
+    });
+  },{rootMargin:'-45% 0px -45% 0px'});
+  document.querySelectorAll('.step').forEach(function(el){io.observe(el)});
+
+  // Revelar ao entrar na tela
+  var rv=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');rv.unobserve(e.target)}})},{rootMargin:'0px 0px -12% 0px'});
+  document.querySelectorAll('.reveal,.tstep').forEach(function(el){rv.observe(el)});
+
+  // Barra de progresso, topo e linha do tempo
+  var prog=document.getElementById('progress'),top=document.getElementById('topbar'),tl=document.getElementById('tl'),fill=document.getElementById('tlFill');
+  var ticking=false;
+  function onScroll(){
+    ticking=false;
+    var h=document.documentElement,max=h.scrollHeight-h.clientHeight;
+    prog.style.transform='scaleX('+(max>0?h.scrollTop/max:0)+')';
+    top.classList.toggle('on',h.scrollTop>window.innerHeight*.8);
+    var r=tl.getBoundingClientRect(),vh=window.innerHeight;
+    var p=Math.min(1,Math.max(0,(vh*.6-r.top)/(r.height-80)));
+    fill.style.height=(p*100)+'%';
+  }
+  window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  window.addEventListener('resize',onScroll);onScroll();
+
+  // Copiar o Discord
+  var btn=document.getElementById('copyDc'),msg=document.getElementById('copyMsg');
+  btn.addEventListener('click',function(){
+    var u='cristopher00';
+    function ok(){msg.textContent='Copiado! Agora é só colar no Discord.'}
+    function fail(){var t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){msg.textContent='Usuário: '+u}t.remove()}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,fail);else fail();
+  });
+})();
+</script>
+</body>
+</html>
