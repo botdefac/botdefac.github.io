@@ -36,6 +36,9 @@ a{color:var(--or)}
 .topbar.on{transform:none}
 .topbar .brand{font-family:var(--disp);font-size:20px;letter-spacing:.03em;text-transform:uppercase}
 .topbar .brand span{color:var(--or)}
+.tb-r{display:flex;align-items:center;gap:8px}
+.tb-link{color:var(--fg);font-weight:700;font-size:14px;text-decoration:none;padding:0 14px;min-height:40px;display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:10px}
+.tb-link:hover{border-color:var(--or)}
 .topbar .btn{min-height:40px;padding:0 16px;font-size:14px}
 
 .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;position:relative;padding:96px 0 120px;overflow:hidden}
@@ -58,7 +61,7 @@ a{color:var(--or)}
 @keyframes fade{to{opacity:1}}
 @keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(12px);opacity:0}100%{opacity:0}}
 
-.intro{padding:96px 0 24px;display:flex;flex-direction:column;gap:12px}
+.intro{padding:96px 24px 24px;display:flex;flex-direction:column;gap:12px}
 
 /* scrollytelling */
 .scrolly{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px}
@@ -194,6 +197,41 @@ a{color:var(--or)}
 .tbody b{font-size:21px;font-weight:800}
 .tbody span{font-size:16px;line-height:1.55;color:var(--fg2)}
 
+
+/* planos */
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:900px;padding-top:24px}
+.plan{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:32px 28px;display:flex;flex-direction:column;gap:18px}
+.plan.hot{border-color:var(--or);background:linear-gradient(180deg,rgba(255,122,26,.10),var(--bg2) 55%)}
+.plan .badge{position:absolute;top:-13px;left:28px;background:var(--or);color:var(--ink);font-size:12px;font-weight:800;letter-spacing:.08em;padding:6px 12px;border-radius:999px;text-transform:uppercase}
+.plan .pname{font-size:14px;font-weight:700;letter-spacing:.16em;color:var(--or2);text-transform:uppercase}
+.plan .price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.plan .price b{font-family:var(--disp);font-weight:400;font-size:64px;line-height:1}
+.plan .price span{font-size:16px;color:var(--fg2);font-weight:600}
+.plan .eq{font-size:14px;color:var(--fg3);margin-top:-8px}
+.plan .eq strong{color:#3DDC84}
+.plan ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:15.5px;color:var(--fg2)}
+.plan li{display:flex;gap:10px;align-items:flex-start;line-height:1.45}
+.plan li::before{content:"";width:18px;height:18px;flex-shrink:0;margin-top:1px;border-radius:50%;background:rgba(255,122,26,.16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FF7A1A' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/11px no-repeat}
+.plan .btn{margin-top:auto;width:100%}
+.extras{max-width:900px;margin-top:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.extra{background:var(--bg2);border:1px dashed var(--line2);border-radius:16px;padding:22px 24px;display:flex;gap:16px;align-items:center}
+.extra .v{font-family:var(--disp);font-size:34px;line-height:1;color:var(--or);white-space:nowrap}
+.extra b{display:block;font-size:16px;margin-bottom:4px}
+.extra span{font-size:14px;line-height:1.5;color:var(--fg2)}
+.entry{max-width:900px;display:flex;gap:32px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,rgba(255,122,26,.16),rgba(255,122,26,.04));border:1px solid rgba(255,122,26,.55);border-radius:20px;padding:28px 32px;margin-top:24px}
+.entry-l{display:flex;flex-direction:column;gap:10px;flex:0 0 auto}
+.entry .pname{font-size:14px;font-weight:700;letter-spacing:.16em;color:var(--or2);text-transform:uppercase}
+.entry .price{display:flex;flex-direction:column;gap:6px}
+.entry .price b{font-family:var(--disp);font-weight:400;font-size:64px;line-height:1}
+.entry .price span{font-size:15px;color:#3DDC84;font-weight:700}
+.entry ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:15.5px;color:var(--fg2);flex:1 1 300px}
+.entry li{display:flex;gap:10px;line-height:1.45}
+.entry li::before{content:"✓";color:var(--or);font-weight:800}
+.then{max-width:900px;margin:36px 0 0;font-size:16px;font-weight:600;color:var(--fg)}
+.extras.one{grid-template-columns:1fr}
+.pnote{max-width:900px;margin-top:16px;font-size:13px;color:var(--fg3)}
+@media (max-width:900px){.plans,.extras{grid-template-columns:1fr}.entry{padding:24px}.entry .price b{font-size:56px}.topbar{padding:12px 16px}.tb-link{padding:0 12px}.plan .price b{font-size:56px}}
+
 /* contato */
 .cta{margin:96px 0 40px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;padding:72px 24px;border-radius:24px;background:var(--or);color:var(--ink);position:relative;overflow:hidden}
 .cta h2{margin:0;font-family:var(--disp);font-weight:400;font-size:clamp(40px,6.5vw,84px);line-height:1;text-transform:uppercase}
@@ -237,7 +275,7 @@ footer{font-size:13px;color:var(--fg3);text-align:center;padding:0 24px 48px}
 <div id="progress"></div>
 <div class="topbar" id="topbar">
   <span class="brand">Bot <span>para facs</span></span>
-  <a class="btn btn-or" href="#contato">Quero o bot</a>
+  <div class="tb-r"><a class="tb-link" href="#planos">Valores</a><a class="btn btn-or" href="#contato">Quero o bot</a></div>
 </div>
 
 <header class="hero">
@@ -248,6 +286,7 @@ footer{font-size:13px;color:var(--fg3);text-align:center;padding:0 24px 48px}
     <div class="ctas fade-in d2">
       <a class="btn btn-or" href="#contato">Quero o bot da minha fac</a>
       <a class="btn btn-ghost" href="#funcoes">Ver as funções</a>
+      <a class="btn btn-ghost" href="#planos">Valores</a>
     </div>
     <div class="chips fade-in d3">
       <span class="chip">Online 24 horas</span>
@@ -315,6 +354,59 @@ footer{font-size:13px;color:var(--fg3);text-align:center;padding:0 24px 48px}
         <div class="tstep"><span class="tdot">03</span><div class="tbody"><b>Configuramos juntos</b><span>Uns 20 minutos no painel, com você vendo como funciona.</span></div></div>
         <div class="tstep"><span class="tdot">04</span><div class="tbody"><b>Fac rodando</b><span>Tudo no automático, com suporte e atualizações inclusas.</span></div></div>
       </div>
+    </div>
+  </section>
+
+  <section id="planos">
+    <div class="wrap intro reveal">
+      <span class="eyebrow">Valores</span>
+      <h2 class="h2">Quanto custa</h2>
+      <p class="lead">Você paga <b>R$ 100 na entrada</b>, que já inclui a instalação e o primeiro mês. Depois é só a manutenção: <b>R$ 60 por mês</b>, com suporte e atualizações.</p>
+    </div>
+    <div class="wrap">
+      <div class="entry reveal">
+        <div class="entry-l">
+          <span class="pname">Entrada · paga uma vez só</span>
+          <div class="price"><b>R$ 100</b><span>instalação + 1º mês incluso</span></div>
+        </div>
+        <ul>
+          <li>Bot com o nome, a foto e o banner da sua fac</li>
+          <li>Colocado no seu servidor e configurado junto com você</li>
+          <li>Primeiro mês de manutenção já incluso</li>
+        </ul>
+      </div>
+      <p class="then">Depois do primeiro mês, escolha como pagar a manutenção:</p>
+      <div class="plans">
+        <div class="plan reveal">
+          <span class="pname">Manutenção mensal</span>
+          <div class="price"><b>R$ 60</b><span>/ mês</span></div>
+          <div class="eq">A partir do 2º mês</div>
+          <ul>
+            <li>Bot online 24 horas</li>
+            <li>Suporte direto comigo no PV</li>
+            <li>Atualizações inclusas</li>
+            <li>Todas as 10 funções do bot</li>
+          </ul>
+          <a class="btn btn-ghost plan-btn" href="#contato">Quero o mensal</a>
+        </div>
+        <div class="plan hot reveal">
+          <span class="badge">Mais vantajoso</span>
+          <span class="pname">Manutenção trimestral</span>
+          <div class="price"><b>R$ 140</b><span>/ 3 meses</span></div>
+          <div class="eq">Sai por <b>R$ 46,67</b> por mês · <strong>economize R$ 40</strong></div>
+          <ul>
+            <li>Bot online 24 horas</li>
+            <li>Suporte direto comigo no PV</li>
+            <li>Atualizações inclusas</li>
+            <li>Todas as 10 funções do bot</li>
+          </ul>
+          <a class="btn btn-or plan-btn" href="#contato">Quero o trimestral</a>
+        </div>
+      </div>
+      <div class="extras one">
+        <div class="extra reveal"><span class="v">+R$ 10</span><div><b>Função extra</b><span>Quer algo a mais? Cada função nova adicionada ao bot da sua fac sai por R$ 10.</span></div></div>
+      </div>
+      <p class="pnote">Pagamento por Pix. A manutenção começa a ser cobrada no 2º mês, porque o 1º já vem nos R$ 100 da entrada.</p>
     </div>
   </section>
 
@@ -530,6 +622,9 @@ var IC = {"aparencia":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAY
     dcBtn.addEventListener('click',function(ev){ev.preventDefault();copiar()});
     document.getElementById('dcLabel').textContent='Discord: '+DISCORD_USER;
   }
+  document.querySelectorAll('.plan-btn').forEach(function(a){
+    if(/^\d{15,20}$/.test(DISCORD_ID)){a.href='https://discord.com/users/'+DISCORD_ID;a.target='_blank';a.rel='noopener'}
+  });
   function copiar(){
     var u=DISCORD_USER;
     function ok(){msg.innerHTML='✅ Usuário <b>'+u+'</b> copiado! No Discord, vá em Amigos → Adicionar amigo e cole.'}
